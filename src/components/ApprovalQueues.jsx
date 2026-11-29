@@ -595,7 +595,9 @@ const AQ_CSS = `
 .aq-hist ul { list-style: none; margin: 0; padding: 0; border: 1px solid #eef0f4; border-radius: 12px; overflow: hidden; }
 .aq-hist li { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid #f3f4f6; font-size: 12.5px; }
 .aq-hist li:last-child { border-bottom: 0; }
-.aq-hist li span { flex: none; width: 92px; font-weight: 600; color: #334155; }
+.aq-hist li > span:first-child { flex: none; width: 92px; font-weight: 600; color: #334155; }
+.aq-hist li > :last-child:not(em):not(:first-child) { flex: none; white-space: nowrap; }
+.aq-hist li > :last-child:not(em):not(:first-child) * { width: auto; white-space: nowrap; }
 .aq-hist li em { flex: 1; min-width: 0; font-style: normal; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* overtime: the day bar and the credit choice */
 .aq-day { flex: none; padding: 4px 2px 0; }
