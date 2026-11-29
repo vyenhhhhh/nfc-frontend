@@ -330,8 +330,8 @@ function Approvals({ overtime, corrections, online = [], events = [], onRefresh,
           { key: "overtime", label: "Overtime Requests", icon: "clock", n: otPending.length },
           { key: "fix", label: "Time Corrections", icon: "pencil", n: fixPending.length },
           { key: "event", label: "Authorized Absence", icon: "calendar", n: events.filter((e) => schoolEventIsMine(e, "supervisor")).length },
-          ...(interns.some((u) => u.modality === "project")
-            ? [{ key: "projects", label: "Projects", icon: "briefcase", n: interns.filter((u) => u.modality === "project" && !u.project_marked_at).length }] : []),
+          // always shown, like the sidebar and the coordinator's tabs (empty until an intern is project-based)
+          { key: "projects", label: "Projects", icon: "briefcase", n: interns.filter((u) => u.modality === "project" && !u.project_marked_at).length },
         ].map((t) => (
           <button
             key={t.key} type="button" role="tab" aria-selected={tab === t.key}
