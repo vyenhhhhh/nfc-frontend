@@ -2925,7 +2925,11 @@ export function buildDtr({ records, month, from, to, mode, holidays = {}, portio
     const d = Number(r.date.slice(8, 10));
     return d >= from && d <= to;
   });
-  const byDate = sessionsByDate(inRange);
+  // a "No time-in" day in the Calendar (holiday / non-working day) is printed with its name even if
+  // there are taps (e.g. test taps made before the holiday was added), and those hours are not counted.
+  // An excused school event ("EXCUSED: ...") with taps still shows the taps.
+  const isOffDay = (iso) => holidays[iso] && !String(holidays[iso]).startsWith("EXCUSED:");
+  const byDate = Object.fromEntries(Object.entries(sessionsByDate(inRange)).filter(([iso]) => !isOffDay(iso)));
   const totalHrs = Math.round(Object.values(byDate).reduce((s, x) => s + dayHours(x), 0) * 10) / 10;
   let tardyMin = 0;
   let undertimeMin = 0;
@@ -2936,6 +2940,7 @@ export function buildDtr({ records, month, from, to, mode, holidays = {}, portio
     const s = byDate[iso] || [];
     const wi = weekdayIdx(iso);
     // a holiday in the Calendar is printed on the DTR (and is not counted)
+    if (isOffDay(iso)) return { d, weekend: "HOLIDAY" };
     if (!s.length && holidays[iso]) return { d, weekend: String(holidays[iso]).toUpperCase().slice(0, 28) };
     if (!s.length) return wi >= 5 ? { d, weekend: wi === 5 ? "SATURDAY" : "SUNDAY" } : { d };
     if (s.every((x) => x.online)) return { d, weekend: "ONLINE (approved)" };
