@@ -3695,10 +3695,13 @@ const IMPORT_COLUMNS = [
   ["semester", "Semester (1st or 2nd)", "1st"],
   ["birthday", "Birthday (YYYY-MM-DD)", "2003-05-14"],
   ["contact_number", "Contact number", "09171234567"],
-  ["placement", "Placement / HTE (can be blank)", ""],
+  ["address", "Address", "P-1, Ampayon, Butuan City"],
+  ["placement", "Placement / HTE (can be blank)", "CSU CCIS Dean's Office"],
+  ["supervisor", "HTE supervisor name or email (can be blank)", "Hannah Manaya"],
   ["emergency_contact_name", "Emergency contact name", "Maria Dela Cruz"],
   ["emergency_contact_relation", "Emergency contact relationship", "Mother"],
   ["emergency_contact_number", "Emergency contact number", "09181234567"],
+  ["emergency_contact_address", "Emergency contact address", "P-1, Ampayon, Butuan City"],
 ];
 // a heading in the coordinator's file -> our field (spaces, case and symbols are ignored)
 const HEADER_ALIASES = {
@@ -3712,10 +3715,13 @@ const HEADER_ALIASES = {
   semester: ["semester", "sem", "semester1stor2nd"],
   birthday: ["birthday", "birthdate", "dateofbirth", "birthdayyyyymmdd", "dob"],
   contact_number: ["contactnumber", "contact", "contactno", "mobile", "mobilenumber", "phone", "cellphone"],
+  address: ["address", "homeaddress", "permanentaddress", "presentaddress"],
   placement: ["placement", "hte", "company", "placementhte", "placementhtecanbeblank", "hostestablishment"],
+  supervisor: ["supervisor", "htesupervisor", "htesupervisornameoremail", "htesupervisornameoremailcanbeblank", "supervisorname", "supervisoremail", "trainingsupervisor"],
   emergency_contact_name: ["emergencycontactname", "emergencycontact", "incaseofemergency", "guardian"],
   emergency_contact_relation: ["emergencycontactrelationship", "relationship", "relation"],
   emergency_contact_number: ["emergencycontactnumber", "emergencynumber", "guardiannumber"],
+  emergency_contact_address: ["emergencycontactaddress", "emergencyaddress", "guardianaddress"],
 };
 const keyOf = (h) => String(h || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const FIELD_OF = Object.fromEntries(Object.entries(HEADER_ALIASES).flatMap(([f, list]) => list.map((a) => [a, f])));
@@ -3879,8 +3885,9 @@ function ImportInterns({ onClose, onDone }) {
           <>
             <ol className="im-steps">
               <li><b>Get the list in the right columns.</b> Download the template, or use the coordinator's own sheet if it has these headings:
-                <span className="im-cols">{IMPORT_COLUMNS.map((c) => <em key={c[0]} className={["middle_name", "name_extension", "contact_number", "placement", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_number"].includes(c[0]) ? "opt" : ""}>{c[1].replace(/ \(.*\)/, "")}</em>)}</span>
-                <small>Orange = required. A single "Name" column ("Dela Cruz, Juan") works too. Placement can be blank and filled in later.</small>
+                <span className="im-cols">{IMPORT_COLUMNS.map((c) => <em key={c[0]} className={["middle_name", "name_extension", "contact_number", "address", "placement", "supervisor", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_number", "emergency_contact_address"].includes(c[0]) ? "opt" : ""}>{c[1].replace(/ \(.*\)/, "")}</em>)}</span>
+                <small>Orange = required. A single "Name" column ("Dela Cruz, Juan") works too. Placement can be blank and filled in later.
+                  Type the HTE supervisor's name or email to link the intern to them (the supervisor's account must already exist); a placement that matches one supervisor's HTE links them too.</small>
               </li>
               <li><b>Choose the file.</b> Every row is checked first. Nothing is saved until you press Create.</li>
               <li><b>Create the accounts.</b> Each intern gets an email with a temporary password and sets their own on first sign-in.</li>
@@ -3907,7 +3914,7 @@ function ImportInterns({ onClose, onDone }) {
             </div>
             <div className="im-table">
               <table>
-                <thead><tr><th>Row</th><th>Name</th><th>Student ID</th><th>Email</th><th>Program</th><th>Placement</th><th>Status</th></tr></thead>
+                <thead><tr><th>Row</th><th>Name</th><th>Student ID</th><th>Email</th><th>Program</th><th>Placement</th><th>Supervisor</th><th>Status</th></tr></thead>
                 <tbody>
                   {shown.map((x) => (
                     <tr key={x.row} className={x.errors.length ? "bad" : ""}>
@@ -3917,6 +3924,7 @@ function ImportInterns({ onClose, onDone }) {
                       <td>{x.data.email || "—"}</td>
                       <td>{x.data.program ? x.data.program.slice(0, 4) : "—"}</td>
                       <td>{x.data.placement || <i className="im-later">later</i>}</td>
+                      <td>{x.data.supervisor_name || <i className="im-later">later</i>}</td>
                       <td>{x.errors.length ? <span className="im-err">{x.errors.join(" · ")}</span> : <span className="im-ok">Ready</span>}</td>
                     </tr>
                   ))}
@@ -3937,7 +3945,7 @@ function ImportInterns({ onClose, onDone }) {
           <>
             <div className="im-done">
               <Icon name="check" size={20} />
-              <div><b>{result.message}</b><small>New interns are on Onsite, hours-based and 2-tap DTR. Change any of them in Manage Accounts.</small></div>
+              <div><b>{result.message}</b><small>New interns follow their HTE's modality (Onsite if none), are hours-based and use the 2-tap DTR. Interns without a supervisor yet: assign one in Manage Accounts.</small></div>
             </div>
             {result.no_email?.length > 0 && (
               <div className="im-warn">
