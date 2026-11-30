@@ -2943,7 +2943,11 @@ export function buildDtr({ records, month, from, to, mode, holidays = {}, portio
     if (isOffDay(iso)) return { d, weekend: "HOLIDAY" };
     if (!s.length && holidays[iso]) return { d, weekend: String(holidays[iso]).toUpperCase().slice(0, 28) };
     if (!s.length) return wi >= 5 ? { d, weekend: wi === 5 ? "SATURDAY" : "SUNDAY" } : { d };
-    if (s.every((x) => x.online)) return { d, weekend: "ONLINE (approved)" };
+    if (s.every((x) => x.online)) {
+      // an approved online day: its hours are counted in the total, so they are printed on the row too
+      const h = Math.round(dayHours(s) * 100) / 100;
+      return { d, weekend: `ONLINE (approved) · ${h} ${h === 1 ? "hr" : "hrs"}` };
+    }
 
     let late = 0;
     let early = 0;
